@@ -1,0 +1,703 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+
+    <title>f6f47f482e2f91bb6eaa4aa722e0d4332872cda47b98de04603563712d3bacb3</title>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
+  <link rel="stylesheet" type="text/css" href="stylesheet.css"/>
+<link rel="stylesheet" type="text/css" href="page_styles.css"/>
+
+  
+
+
+<link href="calibreHtmlOutBasicCss.css" type="text/css" rel="stylesheet" />
+
+</head>
+<body>
+
+<div class="calibreMeta">
+  <div class="calibreMetaTitle">
+  
+  
+    
+    <h1>
+      <a href="../f6f47f482e2f91bb6eaa4aa722e0d4332872cda47b98de04603563712d3bacb3.html">f6f47f482e2f91bb6eaa4aa722e0d4332872cda47b98de04603563712d3bacb3
+</a>
+    </h1>
+    
+    
+  
+  </div>
+  <div class="calibreMetaAuthor">
+    Unknown
+
+  </div>
+</div>
+
+<div class="calibreMain">
+
+  <div class="calibreEbookContent">
+    
+
+    
+<p class="calibre1">&lt;!DOCTYPE html&gt;</p>
+<p class="calibre1">&lt;html lang=“hi”&gt;</p>
+<p class="calibre1">&lt;head&gt;</p>
+<p class="calibre1">&lt;meta charset=“UTF-8”&gt;</p>
+<p class="calibre1">&lt;meta name=“viewport” content=“width=device-width, initial-scale=1.0”&gt;</p>
+<p class="calibre1">&lt;title&gt;ITI Trade &amp; Result Management&lt;/title&gt;</p>
+<p class="calibre1">&lt;script src=“https://cdn.tailwindcss.com”&gt;&lt;/script&gt;</p>
+<p class="calibre1">&lt;!— 1. Firebase Module —&gt;</p>
+<p class="calibre1">&lt;script type=“module”&gt;</p>
+<p class="calibre1">import {</p>
+<p class="calibre2">initializeApp</p>
+<p class="calibre1">} from “https://www.gstatic.com/firebasejs/11.6.1/firebaseapp.js”; import {</p>
+<p class="calibre1">getAuth,</p>
+<p class="calibre1">signInAnonymously,</p>
+<p class="calibre1">onAuthStateChanged,</p>
+<p class="calibre2">signInWithCustomToken</p>
+<p class="calibre1">} from “https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js”; import {</p>
+<p class="calibre1">getFirestore,</p>
+<p class="calibre1">doc,</p>
+<p class="calibre1">setDoc,</p>
+<p class="calibre1">collection,</p>
+<p class="calibre2">onSnapshot</p>
+<p class="calibre1">} from “https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js”; // =======================================================</p>
+<p class="calibre1">// ðŸ”¥ CLOUD DATABASE CONFIGURATION (User’s Keys)</p>
+<p class="calibre1">// =======================================================</p>
+<p class="calibre1">const myFirebaseConfig = {</p>
+<p class="calibre1">apiKey: “AIzaSyDuQQbGS8kTFjmhOkfY_vD8EBcxwZR3t-0”,</p>
+<p class="calibre1">authDomain: “iti-result-app.firebaseapp.com”,</p>
+<p class="calibre1">projectId: “iti-result-app”,</p>
+<p class="calibre1">storageBucket: “iti-result-app.firebasestorage.app”,</p>
+<p class="calibre1">messagingSenderId: “064029672945”,</p>
+<p class="calibre1">appId: “G-CDFZG8MC8Z”</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">// =======================================================</p>
+<p class="calibre1">const fallbackConfig = {</p>
+<p class="calibre1">apiKey: “dummy-key”,</p>
+<p class="calibre1">projectId: “dummy-project”,</p>
+<p class="calibre1">appId: “1:123:web:abc”</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">const firebaseConfig = typeof __firebase_config !== ‘undefined’ ? JSON.parse(__firebase_config) : myFirebaseConfig; let app, auth, db;</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">app = initializeApp(firebaseConfig);</p>
+<p class="calibre1">auth = getAuth(app);</p>
+<p class="calibre1">db = getFirestore(app);</p>
+<p class="calibre1">} catch (e) {</p>
+<p class="calibre1">console.warn(“External Mode: Database features limited.”);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">const appId = typeof __app_id !== ‘undefined’ ? __app_id : ‘iti-management-default’; let currentUser = null;</p>
+<p class="calibre1">let unsubscribeResults = null;</p>
+<p class="calibre1">let unsubscribeMaster = null;</p>
+<p class="calibre1">window.firebaseSave = async (studentObj, masterObj) =&gt; {</p>
+<p class="calibre1">if (!db || !currentUser) return;</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">// Save Results with Trade in Document ID</p>
+<p class="calibre1">const docId = `${studentObj.roll}_${studentObj.trade}_${studentObj.unit}_${studentObj.year}_${studentObj.month}`.replace(/\s+/g, ‘_’); const docRef = doc(db, ‘artifacts’, appId, ‘public’, ‘data’, ‘students’, docId); await setDoc(docRef, {</p>
+<p class="calibre1">…studentObj,</p>
+<p class="calibre1">updatedAt: new Date().toISOString()</p>
+<p class="scenebreak">});</p>
+<p class="calibre1">// Save Master List with Trade in Document ID (Fix for Overwriting issue) const masterDocId = `student_${studentObj.roll}_${studentObj.trade}_${studentObj.year}`.replace(/\s+/g, ‘<i class="calibre3">‘); const masterRef = doc(db, ‘artifacts’, appId, ‘public’, ‘data’, ‘master</i>list’, masterDocId); await setDoc(masterRef, masterObj);</p>
+<p class="calibre1">} catch (e) {</p>
+<p class="calibre1">console.warn(“Cloud save failed, local data used.”, e);</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">const setupListeners = (user) =&gt; {</p>
+<p class="calibre1">if (!user || !db) return;</p>
+<p class="calibre1">if (unsubscribeResults) unsubscribeResults();</p>
+<p class="calibre1">const qRes = collection(db, ‘artifacts’, appId, ‘public’, ‘data’, ‘students’); unsubscribeResults = onSnapshot(qRes, (snapshot) =&gt; {</p>
+<p class="calibre1">window.allResults = snapshot.docs.map(doc =&gt; ({</p>
+<p class="calibre1">id: doc.id,</p>
+<p class="calibre1">…doc.data()</p>
+<p class="scenebreak">}));</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">localStorage.setItem(‘iti_allResults’, JSON.stringify(window.allResults)); } catch (e) {}</p>
+<p class="calibre1">if (typeof window.renderAdminList === ‘function’) window.renderAdminList(); }, (error) =&gt; console.error(“Firestore Error:”, error));</p>
+<p class="calibre1">if (unsubscribeMaster) unsubscribeMaster();</p>
+<p class="calibre1">const qMaster = collection(db, ‘artifacts’, appId, ‘public’, ‘data’, ‘master_list’); unsubscribeMaster = onSnapshot(qMaster, (snapshot) =&gt; {</p>
+<p class="calibre1">window.masterStudentList = snapshot.docs.map(doc =&gt; ({</p>
+<p class="calibre1">id: doc.id,</p>
+<p class="calibre1">…doc.data()</p>
+<p class="scenebreak">}));</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">localStorage.setItem(‘iti_masterList’, JSON.stringify(window.masterStudentList)); } catch (e) {}</p>
+<p class="calibre1">if (typeof window.renderAdminList === ‘function’) window.renderAdminList(); });</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.initFirebaseAuth = async () =&gt; {</p>
+<p class="calibre1">if (!auth) return;</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">if (typeof __initial_auth_token !== ‘undefined’ &amp;&amp; __initial_auth_token) {</p>
+<p class="calibre1">await signInWithCustomToken(auth, __initial_auth_token);</p>
+<p class="calibre1">} else {</p>
+<p class="calibre1">await signInAnonymously(auth);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">} catch (error) {</p>
+<p class="calibre1">console.error(“Auth failed:”, error);</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">if (auth) {</p>
+<p class="calibre1">onAuthStateChanged(auth, (user) =&gt; {</p>
+<p class="calibre1">currentUser = user;</p>
+<p class="calibre1">if (user) setupListeners(user);</p>
+<p class="scenebreak">});</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">if (document.readyState === ‘complete’ || document.readyState === ‘interactive’) {</p>
+<p class="calibre1">window.initFirebaseAuth();</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">&lt;/script&gt;</p>
+<p class="calibre1">&lt;style&gt;</p>
+<p class="calibre1">@import url(‘https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&amp;display=swap’); body {</p>
+<p class="calibre1">font-family: ‘Poppins’, sans-serif;</p>
+<p class="calibre1">background: #f0f2f5;</p>
+<p class="scenebreak">}</p><p class="calibre1">.glass-card {</p>
+<p class="calibre1">background: white;</p>
+<p class="calibre1">border-radius: 20px;</p>
+<p class="calibre1">box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);</p>
+<p class="scenebreak">}</p><p class="calibre1">#toast {</p>
+<p class="calibre1">visibility: hidden;</p>
+<p class="calibre1">min-width: 200px;</p>
+<p class="calibre1">background: #059669;</p>
+<p class="calibre1">color: white;</p>
+<p class="calibre1">text-align: center;</p>
+<p class="calibre1">border-radius: 10px;</p>
+<p class="calibre1">padding: 12px;</p>
+<p class="calibre1">position: fixed;</p>
+<p class="calibre1">left: 50%;</p>
+<p class="calibre1">bottom: 30px;</p>
+<p class="calibre1">transform: translateX(-50%);</p>
+<p class="calibre1">z-index: 1000;</p>
+<p class="scenebreak">}</p><p class="calibre1">#toast.show {</p>
+<p class="calibre1">visibility: visible;</p>
+<p class="calibre1">animation: fadein 0.5s, fadeout 0.5s 2.5s;</p>
+<p class="scenebreak">}</p><p class="calibre1">@keyframes fadein {</p>
+<p class="calibre1">from {</p>
+<p class="calibre1">bottom: 0;</p>
+<p class="calibre1">opacity: 0;</p>
+<p class="scenebreak">}</p><p class="calibre1">to {</p>
+<p class="calibre1">bottom: 30px;</p>
+<p class="calibre1">opacity: 1;</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">}</p><p class="calibre1">@keyframes fadeout {</p>
+<p class="calibre1">from {</p>
+<p class="calibre1">bottom: 30px;</p>
+<p class="calibre1">opacity: 1;</p>
+<p class="scenebreak">}</p><p class="calibre1">to {</p>
+<p class="calibre1">bottom: 0;</p>
+<p class="calibre1">opacity: 0;</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">}</p><p class="calibre1">#loading-overlay {</p>
+<p class="calibre1">position: fixed;</p>
+<p class="calibre1">inset: 0;</p>
+<p class="calibre1">background: rgba(0, 0, 0, 0.4);</p>
+<p class="calibre1">display: none;</p>
+<p class="calibre1">align-items: center;</p>
+<p class="calibre1">justify-content: center;</p>
+<p class="calibre1">z-index: 999;</p>
+<p class="calibre1">color: white;</p>
+<p class="scenebreak">}</p><p class="calibre1">.mode-card {</p>
+<p class="calibre1">transition: all 0.3s ease;</p>
+<p class="calibre1">border: 2px solid transparent;</p>
+<p class="calibre1">cursor: pointer;</p>
+<p class="scenebreak">}</p><p class="calibre1">.mode-card:hover {</p>
+<p class="calibre1">border-color: #3b82f6;</p>
+<p class="calibre1">transform: translateY(-5px);</p>
+<p class="calibre1">background: #f0f9ff;</p>
+<p class="scenebreak">}</p><p class="calibre1">.uid-input {</p>
+<p class="calibre1">letter-spacing: 0.2em;</p>
+<p class="calibre1">text-transform: uppercase;</p>
+<p class="calibre1">text-align: center;</p>
+<p class="calibre1">font-weight: bold;</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">&lt;/style&gt;</p>
+<p class="calibre1">&lt;/head&gt;</p>
+<p class="calibre1">&lt;body class=“min-h-screen”&gt;</p>
+<p class="calibre1">&lt;div id=“toast”&gt;Saved!&lt;/div&gt;</p>
+<p class="calibre1">&lt;div id=“loading-overlay”&gt;</p>
+<p class="calibre1">&lt;div class=“animate-spin rounded-full h-10 w-10 border-b-2 border-white”&gt;&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;!— 1. INITIAL SELECTION PAGE —&gt;</p>
+<p class="calibre1">&lt;section id=“selection-page” class=“fixed inset-0 bg-slate-900 flex flex-col items-center justify-center p-6 z-50 overflow-y-auto”&gt;</p>
+<p class="calibre1">&lt;div class=“text-center mb-10”&gt;</p>
+<p class="calibre1">&lt;h1 class=“text-4xl font-bold text-white mb-2 tracking-tight”&gt;ITI Digital Center&lt;/h1&gt;</p>
+<p class="calibre1">&lt;p class=“text-slate-400 italic”&gt;Namaste! Access mode select karein.&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-2xl”&gt;</p>
+<p class="calibre1">&lt;div onclick=“showStudentPortal()” class=“mode-card bg-white p-8 rounded-3xl shadow-xl flex flex-col items-center text-center”&gt;</p>
+<p class="calibre1">&lt;div class=“w-20 h-20 bg-emerald-100 rounded-full flex items-center justify-center mb-4”&gt;</p>
+<p class="calibre1">&lt;svg class=“w-10 h-10 text-emerald-600” fill=“none” stroke=“currentColor” viewBox=“0 0 24 24”&gt;</p>
+<p class="calibre1">&lt;path d=“M12 14l9-5-9-5-9 5 9 5z” /&gt;</p>
+<p class="calibre1">&lt;path d=“M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z” /&gt;</p>
+<p class="calibre1">&lt;path stroke-linecap=“round” stroke-linejoin=“round” stroke-width=“2” d=“M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14zm-4 6v-7.5l4-2.222” /&gt;</p>
+<p class="calibre1">&lt;/svg&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;h3 class=“text-xl font-bold text-gray-800”&gt;Student Portal&lt;/h3&gt;</p>
+<p class="calibre1">&lt;p class=“text-sm text-gray-500 mt-2”&gt;Check monthly results.&lt;/p&gt;</p>
+<p class="calibre1">&lt;span class=“mt-4 text-emerald-600 font-bold text-sm”&gt;Enter Portal â†’&lt;/span&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div onclick=“showTeacherLogin()” class=“mode-card bg-white p-8 rounded-3xl shadow-xl flex flex-col items-center text-center”&gt;</p>
+<p class="calibre1">&lt;div class=“w-20 h-20 bg-indigo-100 rounded-full flex items-center justify-center mb-4”&gt;</p>
+<p class="calibre1">&lt;svg class=“w-10 h-10 text-indigo-600” fill=“none” stroke=“currentColor” viewBox=“0 0 24 24”&gt;</p>
+<p class="calibre1">&lt;path stroke-linecap=“round” stroke-linejoin=“round” stroke-width=“2” d=“M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z” /&gt;</p>
+<p class="calibre1">&lt;/svg&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;h3 class=“text-xl font-bold text-gray-800”&gt;Teacher Staff&lt;/h3&gt;</p>
+<p class="calibre1">&lt;p class=“text-sm text-gray-500 mt-2”&gt;Manage student records.&lt;/p&gt;</p>
+<p class="calibre1">&lt;span class=“mt-4 text-indigo-600 font-bold text-sm”&gt;Staff Login â†’&lt;/span&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/section&gt;</p>
+<p class="calibre1">&lt;!— 2. TEACHER LOGIN PAGE —&gt;</p>
+<p class="calibre1">&lt;section id=“login-page” class=“fixed inset-0 bg-slate-50 flex flex-col items-center justify-center p-6 z-[60] hidden overflow-y-auto”&gt;</p>
+<p class="calibre1">&lt;div class=“bg-white p-10 rounded-[2rem] shadow-2xl w-full max-w-sm text-center border relative”&gt;</p>
+<p class="calibre1">&lt;button onclick=“backToSelection()” class=“absolute top-6 left-6 text-gray-300 hover:text-indigo-600”&gt;</p>
+<p class="calibre1">&lt;svg class=“w-6 h-6” fill=“none” stroke=“currentColor” viewBox=“0 0 24 24”&gt;</p>
+<p class="calibre1">&lt;path stroke-linecap=“round” stroke-linejoin=“round” stroke-width=“2” d=“M10 19l-7-7m0 0l7-7m-7 7h18”&gt;&lt;/path&gt;</p>
+<p class="calibre1">&lt;/svg&gt;</p>
+<p class="calibre1">&lt;/button&gt;</p>
+<p class="calibre1">&lt;div class=“mb-8”&gt;</p>
+<p class="calibre1">&lt;h2 class=“text-2xl font-bold text-gray-800”&gt;Staff Login&lt;/h2&gt;</p>
+<p class="calibre1">&lt;p class=“text-gray-400 text-xs mt-1”&gt;Enter UID &amp; Password&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“space-y-4”&gt;</p>
+<p class="calibre1">&lt;input type=“text” id=“login-uid” placeholder=“UID (e.g. SUNIL)” class=“uid-input w-full p-4 border rounded-2xl outline-none bg-gray-50 uppercase”&gt;</p>
+<p class="calibre1">&lt;input type=“password” id=“login-pass” placeholder=“PASSWORD” class=“w-full p-4 border rounded-2xl outline-none bg-gray-50 text-center tracking-widest”&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;button onclick=“attemptLogin()” class=“w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold shadow-xl mt-8 hover:bg-indigo-700 transition-all”&gt;Authenticate&lt;/button&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/section&gt;</p>
+<p class="calibre1">&lt;!— 3. MAIN APP CONTENT —&gt;</p>
+<p class="calibre1">&lt;div id=“main-app” class=“hidden”&gt;</p>
+<p class="calibre1">&lt;nav id=“top-nav” class=“bg-indigo-700 text-white p-4 shadow-md sticky top-0 z-40”&gt;</p>
+<p class="calibre1">&lt;div class=“container mx-auto flex justify-between items-center”&gt;</p>
+<p class="calibre1">&lt;h1 class=“font-bold text-lg”&gt;ITI Result Portal&lt;/h1&gt;</p>
+<p class="calibre1">&lt;div class=“flex items-center gap-4”&gt;</p>
+<p class="calibre1">&lt;span id=“nav-mode-indicator” class=“text-[10px] bg-indigo-800 px-3 py-1 rounded-full uppercase tracking-wider”&gt;Teacher Mode&lt;/span&gt;</p>
+<p class="calibre1">&lt;button onclick=“location.reload()” class=“bg-rose-500 px-4 py-1.5 rounded-xl font-bold text-xs shadow-lg”&gt;Logout&lt;/button&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/nav&gt;</p>
+<p class="calibre1">&lt;main class=“container mx-auto p-4”&gt;</p>
+<p class="calibre1">&lt;!— Student Search View —&gt;</p>
+<p class="calibre1">&lt;section id=“student-view” class=“max-w-xl mx-auto py-10 hidden”&gt;</p>
+<p class="calibre1">&lt;div class=“glass-card p-6”&gt;</p>
+<p class="calibre1">&lt;h2 class=“text-xl font-bold text-indigo-800 mb-6”&gt;Student Marksheet Search&lt;/h2&gt;</p>
+<p class="calibre1">&lt;div class=“grid grid-cols-2 gap-3 mb-4”&gt;</p>
+<p class="calibre1">&lt;select id=“s-year” class=“p-3 border rounded-xl text-sm bg-gray-50”&gt;&lt;/select&gt;</p>
+<p class="calibre1">&lt;select id=“s-month” class=“p-3 border rounded-xl text-sm bg-gray-50”&gt;</p>
+<p class="calibre1">&lt;option value=“January”&gt;January&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“February”&gt;February&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“March”&gt;March&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“April”&gt;April&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“May”&gt;May&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“June”&gt;June&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“July”&gt;July&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“August”&gt;August&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“September”&gt;September&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“October”&gt;October&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“November”&gt;November&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“December”&gt;December&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“grid grid-cols-2 gap-3 mb-4”&gt;</p>
+<p class="calibre1">&lt;select id=“s-trade” class=“p-3 border rounded-xl text-sm bg-gray-50”&gt;</p>
+<p class="calibre1">&lt;option value=“COPA”&gt;COPA&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Electrician”&gt;Electrician&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Fitter”&gt;Fitter&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“MMV”&gt;MMV&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Welder”&gt;Welder&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Cosmetology”&gt;Cosmetology&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;select id=“s-unit” class=“p-3 border rounded-xl text-sm bg-gray-50”&gt;</p>
+<p class="calibre1">&lt;option value=“unit1”&gt;Unit 1&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“unit2”&gt;Unit 2&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;input type=“text” id=“s-roll” placeholder=“Roll Number” class=“w-full p-4 border rounded-xl mb-3 outline-none bg-gray-50”&gt;</p>
+<p class="calibre1">&lt;input type=“text” id=“s-name” placeholder=“Full Name” class=“w-full p-4 border rounded-xl mb-6 outline-none bg-gray-50”&gt;</p>
+<p class="calibre1">&lt;button onclick=“handleUserSearch()” class=“w-full bg-indigo-600 text-white py-4 rounded-xl font-bold”&gt;Show Marksheet&lt;/button&gt;</p>
+<p class="calibre1">&lt;p id=“s-error” class=“hidden text-rose-500 text-center mt-4 text-sm font-bold”&gt;Result nahi mila.&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/section&gt;</p>
+<p class="calibre1">&lt;!— Marksheet Preview —&gt;</p>
+<p class="calibre1">&lt;section id=“marksheet-view” class=“max-w-lg mx-auto hidden py-6”&gt;</p>
+<p class="calibre1">&lt;div id=“marksheet-content” class=“glass-card p-8 border-t-8 border-indigo-600”&gt;&lt;/div&gt;</p>
+<p class="calibre1">&lt;button onclick=“closeResult()” class=“w-full mt-4 text-indigo-600 font-bold py-2”&gt;Back to Search&lt;/button&gt;</p>
+<p class="calibre1">&lt;/section&gt;</p>
+<p class="calibre1">&lt;!— Teacher Admin Dashboard —&gt;</p>
+<p class="calibre1">&lt;section id=“admin-view” class=“hidden”&gt;</p>
+<p class="calibre1">&lt;div class=“glass-card p-6 mb-6”&gt;</p>
+<p class="calibre1">&lt;div class=“flex flex-col md:flex-row justify-between items-center gap-4”&gt;</p>
+<p class="calibre1">&lt;h2 class=“text-xl font-bold text-gray-800”&gt;Teacher Dashboard&lt;/h2&gt;</p>
+<p class="calibre1">&lt;div class=“flex gap-2”&gt;</p>
+<p class="calibre1">&lt;select id=“filter-year” onchange=“window.renderAdminList()” class=“p-2 border rounded-lg text-sm”&gt;&lt;/select&gt;</p>
+<p class="calibre1">&lt;select id=“filter-month” onchange=“window.renderAdminList()” class=“p-2 border rounded-lg text-sm”&gt;</p>
+<p class="calibre1">&lt;option value=“January”&gt;Jan&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“February”&gt;Feb&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“March”&gt;Mar&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“April”&gt;Apr&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“May”&gt;May&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“June”&gt;Jun&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“July”&gt;Jul&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“August”&gt;Aug&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“September”&gt;Sep&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“October”&gt;Oct&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“November”&gt;Nov&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“December” selected&gt;Dec&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;select id=“filter-trade” onchange=“window.renderAdminList()” class=“p-2 border rounded-lg text-sm”&gt;</p>
+<p class="calibre1">&lt;option value=“All”&gt;All Trades&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“COPA”&gt;COPA&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Electrician”&gt;Electrician&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Fitter”&gt;Fitter&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“MMV”&gt;MMV&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Welder”&gt;Welder&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Cosmetology”&gt;Cosmetology&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;button onclick=“openAddForm()” class=“bg-indigo-600 text-white px-4 py-2 rounded-lg font-bold text-sm”&gt;+ Add Student&lt;/button&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“glass-card overflow-x-auto p-4”&gt;</p>
+<p class="calibre1">&lt;table class=“w-full text-left”&gt;</p>
+<p class="calibre1">&lt;thead&gt;</p>
+<p class="calibre1">&lt;tr class=“text-[10px] font-bold text-gray-400 uppercase border-b”&gt;</p>
+<p class="calibre1">&lt;th class=“p-4”&gt;Roll&lt;/th&gt;</p>
+<p class="calibre1">&lt;th class=“p-4”&gt;Name&lt;/th&gt;</p>
+<p class="calibre1">&lt;th class=“p-4”&gt;Trade&lt;/th&gt;</p>
+<p class="calibre1">&lt;th class=“p-4 text-center”&gt;Marks&lt;/th&gt;</p>
+<p class="calibre1">&lt;th class=“p-4 text-right”&gt;Action&lt;/th&gt;</p>
+<p class="calibre1">&lt;/tr&gt;</p>
+<p class="calibre1">&lt;/thead&gt;</p>
+<p class="calibre1">&lt;tbody id=“admin-table-body” class=“text-sm”&gt;&lt;/tbody&gt;</p>
+<p class="calibre1">&lt;/table&gt;</p>
+<p class="calibre1">&lt;div id=“no-data” class=“hidden text-center py-10 text-gray-400 italic”&gt;No students found.&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/section&gt;</p>
+<p class="calibre1">&lt;/main&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;!— Mark Entry Modal —&gt;</p>
+<p class="calibre1">&lt;div id=“form-modal” class=“fixed inset-0 bg-slate-900/80 hidden flex items-center justify-center z-50 p-4”&gt;</p>
+<p class="calibre1">&lt;div class=“bg-white p-8 rounded-[2rem] w-full max-w-md shadow-2xl overflow-y-auto max-h-[90vh]”&gt;</p>
+<p class="calibre1">&lt;h3 id=“form-title” class=“font-bold text-xl mb-6”&gt;Record Entry&lt;/h3&gt;</p>
+<p class="calibre1">&lt;div class=“space-y-3”&gt;</p>
+<p class="calibre1">&lt;input type=“text” id=“add-roll” placeholder=“Roll Number” class=“w-full p-4 border rounded-xl font-bold bg-indigo-50” oninput=“window.checkMasterList(this.value, document.getElementById(‘add-year’).value, document.getElementById(‘add-trade’).value)”&gt;</p>
+<p class="calibre1">&lt;input type=“text” id=“add-name” placeholder=“Full Name” class=“w-full p-4 border rounded-xl”&gt;</p>
+<p class="calibre1">&lt;div class=“grid grid-cols-2 gap-3”&gt;</p>
+<p class="calibre1">&lt;select id=“add-year” class=“p-3 border rounded-xl text-sm”&gt;&lt;/select&gt;</p>
+<p class="calibre1">&lt;select id=“add-month” class=“p-3 border rounded-xl text-sm”&gt;</p>
+<p class="calibre1">&lt;option value=“January”&gt;January&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“February”&gt;February&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“March”&gt;March&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“April”&gt;April&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“May”&gt;May&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“June”&gt;June&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“July”&gt;July&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“August”&gt;August&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“September”&gt;September&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“October”&gt;October&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“November”&gt;November&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“December”&gt;December&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“grid grid-cols-2 gap-3”&gt;</p>
+<p class="calibre1">&lt;select id=“add-trade” class=“p-3 border rounded-xl text-sm” onchange=“window.checkMasterList(document.getElementById(‘add-roll’).value, document.getElementById(‘add-year’).value, this.value)”&gt;</p>
+<p class="calibre1">&lt;option value=“COPA”&gt;COPA&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Electrician”&gt;Electrician&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Fitter”&gt;Fitter&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“MMV”&gt;MMV&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Welder”&gt;Welder&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“Cosmetology”&gt;Cosmetology&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;select id=“add-unit” class=“p-3 border rounded-xl text-sm”&gt;</p>
+<p class="calibre1">&lt;option value=“unit1”&gt;Unit 1&lt;/option&gt;</p>
+<p class="calibre1">&lt;option value=“unit2”&gt;Unit 2&lt;/option&gt;</p>
+<p class="calibre1">&lt;/select&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“grid grid-cols-3 gap-2 pt-4”&gt;</p>
+<p class="calibre1">&lt;input type=“number” id=“m-pt” placeholder=“PT” class=“p-3 border rounded-xl text-center”&gt;</p>
+<p class="calibre1">&lt;input type=“number” id=“m-tt” placeholder=“TT” class=“p-3 border rounded-xl text-center”&gt;</p>
+<p class="calibre1">&lt;input type=“number” id=“m-es” placeholder=“ES” class=“p-3 border rounded-xl text-center”&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;button onclick=“submitForm()” class=“w-full bg-indigo-600 text-white py-4 rounded-2xl font-bold mt-6”&gt;Save Data&lt;/button&gt;</p>
+<p class="calibre1">&lt;button onclick=“hideFormModal()” class=“w-full text-gray-400 mt-4 text-xs font-bold uppercase”&gt;Cancel&lt;/button&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;!— 2. CORE APPLICATION LOGIC —&gt;</p>
+<p class="calibre1">&lt;script&gt;</p>
+<p class="calibre1">// GLOBAL ARRAYS</p>
+<p class="calibre1">window.allResults = [];</p>
+<p class="calibre1">window.masterStudentList = [];</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">window.allResults = JSON.parse(localStorage.getItem(‘iti_allResults’) || ‘[]’); window.masterStudentList = JSON.parse(localStorage.getItem(‘iti_masterList’) || ‘[]’); } catch (e) {</p>
+<p class="calibre1">console.warn(“LocalStorage disabled.”);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">// STAFF CONFIGURATION</p>
+<p class="calibre1">const STAFF_USERS = {</p>
+<p class="calibre1">“SUNIL”: “SUNIL123”</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">// UTILITY FUNCTIONS</p>
+<p class="calibre1">function showToast(msg) {</p>
+<p class="calibre1">const t = document.getElementById(“toast”);</p>
+<p class="calibre1">t.innerText = msg;</p>
+<p class="calibre1">t.className = “show”;</p>
+<p class="calibre1">setTimeout(() =&gt; t.className = ””, 3000);</p>
+<p class="scenebreak">}</p><p class="calibre1">function toggleLoading(show) {</p>
+<p class="calibre1">const loader = document.getElementById(‘loading-overlay’);</p>
+<p class="calibre1">if (loader) loader.style.display = show ? ‘flex’ : ‘none’;</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">window.authenticateStaff = async (uid, pass) =&gt; {</p>
+<p class="calibre1">toggleLoading(true);</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">return !!(STAFF_USERS[uid] &amp;&amp; STAFF_USERS[uid] === pass);</p>
+<p class="calibre1">} catch (e) {</p>
+<p class="calibre1">return false;</p>
+<p class="calibre1">} finally {</p>
+<p class="calibre1">toggleLoading(false);</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.getTeacherViewData = (year, month) =&gt; {</p>
+<p class="calibre1">return window.masterStudentList.filter(s =&gt; s.registeredYear === year).map(student =&gt; {</p>
+<p class="calibre1">// Match by Roll AND Trade to prevent mixed results</p>
+<p class="calibre1">const result = window.allResults.find(r =&gt; r.roll === student.roll &amp;&amp; r.year === year &amp;&amp; r.month === month &amp;&amp; r.trade === student.trade); return {</p>
+<p class="calibre1">…student,</p>
+<p class="calibre1">hasMarks: !!result,</p>
+<p class="calibre1">pt: result ? result.pt : 0,</p>
+<p class="calibre1">tt: result ? result.tt : 0,</p>
+<p class="calibre1">es: result ? result.es : 0</p>
+<p class="scenebreak">};</p>
+<p class="scenebreak">});</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.checkMasterList = (roll, year, trade) =&gt; {</p>
+<p class="calibre1">if (!roll) return;</p>
+<p class="calibre1">// Lookup existing student by both roll and trade</p>
+<p class="calibre1">const student = window.masterStudentList.find(s =&gt; s.roll === roll &amp;&amp; s.registeredYear === year &amp;&amp; s.trade === trade); if (student) {</p>
+<p class="calibre1">document.getElementById(‘add-name’).value = student.name;</p>
+<p class="calibre1">document.getElementById(‘add-unit’).value = student.unit;</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.searchStudent = (params) =&gt; {</p>
+<p class="calibre1">return window.allResults.find(r =&gt; r.roll === params.roll &amp;&amp; r.year === params.year &amp;&amp; r.month === params.month &amp;&amp; r.trade === params.trade &amp;&amp; r.unit === params.unit &amp;&amp; r.name.toLowerCase().includes(params.name.toLowerCase())); };</p>
+<p class="calibre1">// SUPER ROBUST SAVE FUNCTION</p>
+<p class="calibre1">window.saveToCloud = async (studentObj) =&gt; {</p>
+<p class="calibre1">toggleLoading(true);</p>
+<p class="calibre1">// 1. GUARANTEED LOCAL MEMORY SAVE</p>
+<p class="calibre1">// Match exactly with trade to prevent overwriting</p>
+<p class="calibre1">const existingResIndex = window.allResults.findIndex(r =&gt; r.roll === studentObj.roll &amp;&amp; r.year === studentObj.year &amp;&amp; r.month === studentObj.month &amp;&amp; r.trade === studentObj.trade); if (existingResIndex &gt;= 0) window.allResults[existingResIndex] = studentObj; else window.allResults.push(studentObj);</p>
+<p class="calibre1">const masterObj = {</p>
+<p class="calibre1">roll: studentObj.roll,</p>
+<p class="calibre1">name: studentObj.name,</p>
+<p class="calibre1">trade: studentObj.trade,</p>
+<p class="calibre1">unit: studentObj.unit,</p>
+<p class="calibre1">registeredYear: studentObj.year</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">const existingMasterIndex = window.masterStudentList.findIndex(s =&gt; s.roll === studentObj.roll &amp;&amp; s.registeredYear === studentObj.year &amp;&amp; s.trade === studentObj.trade); if (existingMasterIndex &gt;= 0) window.masterStudentList[existingMasterIndex] = masterObj; else window.masterStudentList.push(masterObj);</p>
+<p class="calibre1">try {</p>
+<p class="calibre1">localStorage.setItem(‘iti_allResults’, JSON.stringify(window.allResults)); localStorage.setItem(‘iti_masterList’, JSON.stringify(window.masterStudentList)); } catch (e) {</p>
+<p class="calibre1">console.warn(“Could not save to LocalStorage”);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">// Update Dashboard Filters to match the newly added student</p>
+<p class="calibre1">document.getElementById(‘filter-year’).value = studentObj.year; document.getElementById(‘filter-month’).value = studentObj.month; document.getElementById(‘filter-trade’).value = studentObj.trade; // Switches dashboard to the saved trade if (typeof window.renderAdminList === ‘function’) window.renderAdminList(); // 2. FIREBASE CLOUD SAVE</p>
+<p class="calibre1">if (typeof window.firebaseSave === ‘function’) {</p>
+<p class="calibre1">await window.firebaseSave(studentObj, masterObj);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">toggleLoading(false);</p>
+<p class="calibre1">showToast(“Data Safely Save Ho Gaya!”);</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.onload = () =&gt; {</p>
+<p class="calibre1">window.populateYearDropdowns();</p>
+<p class="calibre1">if (typeof window.initFirebaseAuth === ‘function’) window.initFirebaseAuth(); };</p>
+<p class="calibre1">window.populateYearDropdowns = () =&gt; {</p>
+<p class="calibre1">const yearSelectors = [‘s-year’, ‘filter-year’, ‘add-year’];</p>
+<p class="calibre1">const currentYear = new Date().getFullYear();</p>
+<p class="calibre1">yearSelectors.forEach(id =&gt; {</p>
+<p class="calibre1">const el = document.getElementById(id);</p>
+<p class="calibre1">if (!el) return;</p>
+<p class="calibre1">el.innerHTML = ””;</p>
+<p class="calibre1">for (let y = 2024; y &lt;= 2030; y++) {</p>
+<p class="calibre1">const opt = document.createElement(‘option’);</p>
+<p class="calibre1">opt.value = y;</p>
+<p class="calibre1">opt.textContent = y;</p>
+<p class="calibre1">if (y === currentYear) opt.selected = true;</p>
+<p class="calibre1">el.appendChild(opt);</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">});</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.showStudentPortal = () =&gt; {</p>
+<p class="calibre1">document.getElementById(‘selection-page’).classList.add(‘hidden’); document.getElementById(‘main-app’).classList.remove(‘hidden’); document.getElementById(‘student-view’).classList.remove(‘hidden’); document.getElementById(‘admin-view’).classList.add(‘hidden’); document.getElementById(‘nav-mode-indicator’).innerText = “Student Mode”; document.getElementById(‘top-nav’).className = “bg-emerald-700 text-white p-4 shadow-md sticky top-0 z-40”; };</p>
+<p class="calibre1">window.showTeacherLogin = () =&gt; {</p>
+<p class="calibre1">document.getElementById(‘selection-page’).classList.add(‘hidden’); document.getElementById(‘login-page’).classList.remove(‘hidden’); };</p>
+<p class="calibre1">window.backToSelection = () =&gt; {</p>
+<p class="calibre1">document.getElementById(‘login-page’).classList.add(‘hidden’); document.getElementById(‘selection-page’).classList.remove(‘hidden’); };</p>
+<p class="calibre1">window.attemptLogin = async () =&gt; {</p>
+<p class="calibre1">const uid = document.getElementById(‘login-uid’).value.trim().toUpperCase(); const pass = document.getElementById(‘login-pass’).value.trim(); if (!uid || !pass) return alert(“UID aur Password bharein.”); const isOk = await window.authenticateStaff(uid, pass);</p>
+<p class="calibre1">if (isOk) {</p>
+<p class="calibre1">document.getElementById(‘login-page’).classList.add(‘hidden’); document.getElementById(‘main-app’).classList.remove(‘hidden’); document.getElementById(‘admin-view’).classList.remove(‘hidden’); document.getElementById(‘student-view’).classList.add(‘hidden’); window.renderAdminList();</p>
+<p class="calibre1">} else {</p>
+<p class="calibre1">alert(“Login fail! Sahi UID ya Password daalein.”);</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.renderAdminList = () =&gt; {</p>
+<p class="calibre1">const y = document.getElementById(‘filter-year’).value;</p>
+<p class="calibre1">const m = document.getElementById(‘filter-month’).value;</p>
+<p class="calibre1">const t = document.getElementById(‘filter-trade’).value;</p>
+<p class="calibre1">if (typeof window.getTeacherViewData !== ‘function’) return;</p>
+<p class="calibre1">let displayData = window.getTeacherViewData(y, m);</p>
+<p class="calibre1">if (t !== ‘All’) {</p>
+<p class="calibre1">displayData = displayData.filter(s =&gt; s.trade === t);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">const tbody = document.getElementById(‘admin-table-body’);</p>
+<p class="calibre1">const noData = document.getElementById(‘no-data’);</p>
+<p class="calibre1">tbody.innerHTML = ””;</p>
+<p class="calibre1">if (!displayData || displayData.length === 0) {</p>
+<p class="calibre1">noData.classList.remove(‘hidden’);</p>
+<p class="calibre1">} else {</p>
+<p class="calibre1">noData.classList.add(‘hidden’);</p>
+<p class="calibre1">displayData.forEach(s =&gt; {</p>
+<p class="calibre1">tbody.innerHTML += `</p>
+<p class="calibre1">&lt;tr class=“border-b last:border-0 hover:bg-slate-50”&gt;</p>
+<p class="calibre1">&lt;td class=“p-4 font-bold text-indigo-600”&gt;#${s.roll}&lt;/td&gt;</p>
+<p class="calibre1">&lt;td class=“p-4 font-bold uppercase text-xs”&gt;${s.name}&lt;/td&gt;</p>
+<p class="calibre1">&lt;td class=“p-4 text-[10px] text-gray-500”&gt;${s.trade} <i class="calibre3"> ${s.unit}&lt;</i>td&gt;</p>
+<p class="calibre1">&lt;td class=“p-4 text-center”&gt;</p>
+<p class="calibre1">&lt;span class=”${s.hasMarks ? ‘bg-emerald-100 text-emerald-700’ : ‘bg-rose-100 text-rose-700’} px-3 py-1 rounded-full text-[10px] font-bold”&gt;</p>
+<p class="calibre1">${s.hasMarks ? (s.pt+s.tt+s.es) : ‘Pending’}</p>
+<p class="calibre1">&lt;/span&gt;</p>
+<p class="calibre1">&lt;/td&gt;</p>
+<p class="calibre1">&lt;td class=“p-4 text-right”&gt;</p>
+<p class="calibre1">&lt;button onclick=“window.fillStudentData(‘${s.roll}’, ‘${y}’, ‘${m}’, ‘${s.trade}’)” class=“text-indigo-600 font-bold text-xs”&gt;Manage&lt;/button&gt;</p>
+<p class="calibre1">&lt;/td&gt;</p>
+<p class="calibre1">&lt;/tr&gt;`;</p>
+<p class="scenebreak">});</p>
+<p class="scenebreak">}</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.fillStudentData = (roll, year, month, trade) =&gt; {</p>
+<p class="calibre1">const master = window.masterStudentList.find(s =&gt; s.roll === roll &amp;&amp; s.registeredYear === year &amp;&amp; s.trade === trade); if (!master) return;</p>
+<p class="calibre1">document.getElementById(‘add-year’).value = year;</p>
+<p class="calibre1">document.getElementById(‘add-month’).value = month;</p>
+<p class="calibre1">document.getElementById(‘add-roll’).value = master.roll;</p>
+<p class="calibre1">document.getElementById(‘add-name’).value = master.name;</p>
+<p class="calibre1">document.getElementById(‘add-trade’).value = master.trade;</p>
+<p class="calibre1">document.getElementById(‘add-unit’).value = master.unit;</p>
+<p class="calibre1">const existing = window.allResults.find(r =&gt; r.roll === roll &amp;&amp; r.year === year &amp;&amp; r.month === month &amp;&amp; r.trade === trade); document.getElementById(‘m-pt’).value = existing ? existing.pt : ””; document.getElementById(‘m-tt’).value = existing ? existing.tt : ””; document.getElementById(‘m-es’).value = existing ? existing.es : ””; document.getElementById(‘form-modal’).classList.remove(‘hidden’); };</p>
+<p class="calibre1">window.openAddForm = () =&gt; {</p>
+<p class="calibre1">document.getElementById(‘add-roll’).value = ””;</p>
+<p class="calibre1">document.getElementById(‘add-name’).value = ””;</p>
+<p class="calibre1">document.getElementById(‘add-year’).value = document.getElementById(‘filter-year’).value; document.getElementById(‘add-month’).value = document.getElementById(‘filter-month’).value; // Smart Form: Jo trade dashboard me khuli hai, form me bhi wahi trade aayegi const currentFilterTrade = document.getElementById(‘filter-trade’).value; if (currentFilterTrade !== ‘All’) {</p>
+<p class="calibre1">document.getElementById(‘add-trade’).value = currentFilterTrade; } else {</p>
+<p class="calibre1">document.getElementById(‘add-trade’).selectedIndex = 0;</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">document.getElementById(‘m-pt’).value = ””;</p>
+<p class="calibre1">document.getElementById(‘m-tt’).value = ””;</p>
+<p class="calibre1">document.getElementById(‘m-es’).value = ””;</p>
+<p class="calibre1">document.getElementById(‘form-modal’).classList.remove(‘hidden’); };</p>
+<p class="calibre1">window.hideFormModal = () =&gt; {</p>
+<p class="calibre1">document.getElementById(‘form-modal’).classList.add(‘hidden’); };</p>
+<p class="calibre1">window.submitForm = async () =&gt; {</p>
+<p class="calibre1">const ptMarks = parseInt(document.getElementById(‘m-pt’).value) || 0; const ttMarks = parseInt(document.getElementById(‘m-tt’).value) || 0; const esMarks = parseInt(document.getElementById(‘m-es’).value) || 0; if (ptMarks &lt; 0 || ttMarks &lt; 0 || esMarks &lt; 0) {</p>
+<p class="calibre1">return alert(“Marks negative nahi ho sakte hain!”);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">const obj = {</p>
+<p class="calibre1">year: document.getElementById(‘add-year’).value,</p>
+<p class="calibre1">month: document.getElementById(‘add-month’).value,</p>
+<p class="calibre1">roll: document.getElementById(‘add-roll’).value.trim(),</p>
+<p class="calibre1">name: document.getElementById(‘add-name’).value.trim(),</p>
+<p class="calibre1">trade: document.getElementById(‘add-trade’).value,</p>
+<p class="calibre1">unit: document.getElementById(‘add-unit’).value,</p>
+<p class="calibre1">pt: ptMarks,</p>
+<p class="calibre1">tt: ttMarks,</p>
+<p class="calibre1">es: esMarks</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">if (!obj.roll || !obj.name) return alert(“Roll aur Name zaroori hai.”); await window.saveToCloud(obj);</p>
+<p class="calibre1">window.hideFormModal();</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.handleUserSearch = () =&gt; {</p>
+<p class="calibre1">const params = {</p>
+<p class="calibre1">year: document.getElementById(‘s-year’).value,</p>
+<p class="calibre1">month: document.getElementById(‘s-month’).value,</p>
+<p class="calibre1">trade: document.getElementById(‘s-trade’).value,</p>
+<p class="calibre1">unit: document.getElementById(‘s-unit’).value,</p>
+<p class="calibre1">roll: document.getElementById(‘s-roll’).value.trim(),</p>
+<p class="calibre1">name: document.getElementById(‘s-name’).value.trim()</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">if (!params.roll || !params.name) {</p>
+<p class="calibre1">return alert(“Kripya Roll Number aur Name dono bharein!”);</p>
+<p class="scenebreak">}</p>
+<p class="calibre1">if (typeof window.searchStudent !== ‘function’) return;</p>
+<p class="calibre1">const res = window.searchStudent(params);</p>
+<p class="calibre1">if (res) {</p>
+<p class="calibre1">document.getElementById(‘s-error’).classList.add(‘hidden’); document.getElementById(‘student-view’).classList.add(‘hidden’); document.getElementById(‘marksheet-view’).classList.remove(‘hidden’); document.getElementById(‘marksheet-content’).innerHTML = `</p>
+<p class="softbreak"> </p>
+<p class="calibre1">&lt;div class=“text-center mb-6”&gt;</p>
+<p class="calibre1">&lt;h2 class=“text-2xl font-black text-slate-800 uppercase”&gt;Report Card&lt;/h2&gt;</p>
+<p class="calibre1">&lt;p class=“text-xs text-slate-400 font-bold”&gt;${res.month} ${res.year}&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“bg-slate-50 p-4 rounded-xl mb-6 text-xs grid grid-cols-2 gap-4”&gt;</p>
+<p class="calibre1">&lt;div&gt;</p>
+<p class="calibre1">&lt;p class=“text-slate-400”&gt;Name&lt;/p&gt;</p>
+<p class="calibre1">&lt;p class=“font-bold uppercase”&gt;${res.name}&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div&gt;</p>
+<p class="calibre1">&lt;p class=“text-slate-400”&gt;Trade&lt;/p&gt;</p>
+<p class="calibre1">&lt;p class=“font-bold”&gt;${res.trade}&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div&gt;</p>
+<p class="calibre1">&lt;p class=“text-slate-400”&gt;Roll No&lt;/p&gt;</p>
+<p class="calibre1">&lt;p class=“font-bold”&gt;#${res.roll}&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div&gt;</p>
+<p class="calibre1">&lt;p class=“text-slate-400”&gt;Unit&lt;/p&gt;</p>
+<p class="calibre1">&lt;p class=“font-bold uppercase”&gt;${res.unit}&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“space-y-3”&gt;</p>
+<p class="calibre1">&lt;div class=“flex justify-between border-b pb-2”&gt;</p>
+<p class="calibre1">&lt;span&gt;Practical:&lt;/span&gt;</p>
+<p class="calibre1">&lt;span class=“font-bold”&gt;${res.pt}&lt;/span&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“flex justify-between border-b pb-2”&gt;</p>
+<p class="calibre1">&lt;span&gt;Theory:&lt;/span&gt;</p>
+<p class="calibre1">&lt;span class=“font-bold”&gt;${res.tt}&lt;/span&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“flex justify-between border-b pb-2”&gt;</p>
+<p class="calibre1">&lt;span&gt;ES Skills:&lt;/span&gt;</p>
+<p class="calibre1">&lt;span class=“font-bold”&gt;${res.es}&lt;/span&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;div class=“bg-indigo-700 text-white p-6 rounded-2xl text-center mt-6 shadow-xl”&gt;</p>
+<p class="calibre1">&lt;p class=“text-[9px] text-indigo-200”&gt;GRAND TOTAL&lt;/p&gt;</p>
+<p class="calibre1">&lt;p class=“text-4xl font-black”&gt;${res.pt + res.tt + res.es}/130&lt;/p&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="calibre1">&lt;/div&gt;</p>
+<p class="scenebreak">`;</p>
+<p class="calibre1">} else {</p>
+<p class="calibre1">document.getElementById(‘s-error’).classList.remove(‘hidden’); }</p>
+<p class="scenebreak">};</p>
+<p class="calibre1">window.closeResult = () =&gt; {</p>
+<p class="calibre1">document.getElementById(‘marksheet-view’).classList.add(‘hidden’); document.getElementById(‘student-view’).classList.remove(‘hidden’); };</p>
+<p class="calibre1">&lt;/script&gt;</p>
+<p class="calibre1">&lt;/body&gt;</p>
+<p class="calibre1">&lt;/html&gt;</p>
+
+
+
+  </div>
+
+  
+
+  <div class="calibreEbNav">
+    
+      <a href="../f6f47f482e2f91bb6eaa4aa722e0d4332872cda47b98de04603563712d3bacb3.html" class="calibreAPrev">previous page
+</a>
+    
+
+    <a href="../f6f47f482e2f91bb6eaa4aa722e0d4332872cda47b98de04603563712d3bacb3.html" class="calibreAHome">start
+</a>
+
+    
+  </div>
+
+</div>
+
+</body>
+</html>
